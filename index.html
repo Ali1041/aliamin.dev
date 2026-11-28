@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ali Amin · STR integrations</title>
+<meta name="description" content="Ali Amin builds owner-reporting checks and PMS integrations for short-term-rental operators. Make the numbers in owner reports checkable before they go out.">
+<style>
+  :root { --ink:#16181d; --muted:#5b6170; --line:#e4e6eb; --accent:#1f5f4a; --bg:#fbfbf9; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:17px/1.6 Georgia, "Iowan Old Style", serif; color:var(--ink); background:var(--bg); }
+  .wrap { max-width:720px; margin:0 auto; padding:56px 24px 40px; }
+  header { display:flex; gap:20px; align-items:center; margin-bottom:40px; }
+  header .mono { width:76px; height:76px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font:600 26px/1 system-ui, sans-serif; flex:none; }
+  h1 { font-size:30px; line-height:1.2; margin:0; font-weight:600; }
+  .role { color:var(--muted); font:15px/1.4 system-ui, sans-serif; margin-top:4px; }
+  h2 { font:600 13px/1 system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); margin:44px 0 12px; }
+  .lead { font-size:22px; line-height:1.45; margin:0 0 8px; }
+  p, li { margin:0 0 12px; }
+  ul { padding-left:20px; }
+  table { width:100%; border-collapse:collapse; font:15px/1.5 system-ui, sans-serif; }
+  td, th { text-align:left; vertical-align:top; padding:10px 8px; border-top:1px solid var(--line); }
+  th { color:var(--muted); font-weight:500; width:28%; }
+  .example { font:14px/1.5 ui-monospace, Menlo, monospace; background:#fff; border:1px solid var(--line); border-radius:6px; padding:16px; overflow-x:auto; }
+  .example b { color:#a33; font-weight:600; }
+  a { color:var(--accent); }
+  footer { margin-top:56px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font:14px/1.6 system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mono" aria-hidden="true">AA</div>
+    <div>
+      <h1>Ali Amin</h1>
+      <div class="role">STR integrations engineer · Lahore, Pakistan · works US Eastern and Pacific hours</div>
+    </div>
+  </header>
+
+  <p class="lead">I make the numbers your team uses for owner reporting checkable before they go out, without replacing your PMS.</p>
+  <p>I've worked on owner-reporting approvals and PMS reconciliation for vacation-rental operators: combining reservations, accounting entries, recurring fees and expenses; effective-dated fees; excluding already-exported expenses; departmental approvals; and KPI definitions across Guesty and Hostaway data, including owner stays and archived listings.</p>
+
+  <h2>What you get</h2>
+  <p>A source-to-report check for one recurring report. Before release, it lists every difference between what the source data says and what the report says, with:</p>
+  <ul>
+    <li>the source rows behind each flagged number,</li>
+    <li>the rule that was applied, in plain language,</li>
+    <li>an approve, override or defer decision recorded by your reviewer.</li>
+  </ul>
+  <p>Financial calculations stay deterministic. Your team keeps accounting judgment, approval, publication and payments. No new portal and no PMS replacement.</p>
+
+  <h2>Example (synthetic data)</h2>
+  <div class="example">Owner report: Unit 14, October<br>
+  <b>FLAG</b> Reservation R-2291: cleaning fee $165 applied; fee schedule changed to $185 on 01 Oct (check-in 03 Oct). Difference $20.<br>
+  <b>FLAG</b> Expense E-7730 ($240, HVAC repair) already exported in September statement; appears again.<br>
+  PASS&nbsp; 41 other reservation and expense lines match source.<br>
+  Reviewer: approve / override / defer, with reason</div>
+
+  <h2>How an engagement works</h2>
+  <table>
+    <tr><th>Validation<br>$1,000, once</th><td>One workflow, one month of historical data, delivered within 10 business days. I check whether your PMS or accountant already covers it, confirm read-only access, and agree the checks. You get a go/no-go and a fixed build quote. Credited toward the build if you go ahead.</td></tr>
+    <tr><th>Build<br>quoted after validation</th><td>One PMS plus at most one other source. Named checks, source trace, replay of past periods, reviewer handling and handoff. Accepted against tests agreed with your finance reviewer.</td></tr>
+    <tr><th>Support<br>optional</th><td>Only if there is real ongoing work: monitoring the named checks, fixes, and a capped improvement allowance.</td></tr>
+  </table>
+  <p>If your existing system already catches the problem, I'll tell you and we stop there.</p>
+
+  <h2>Contact</h2>
+  <p><a href="mailto:ali@aliamin.dev">ali@aliamin.dev</a> · <a href="https://www.linkedin.com/in/ali-amin-2921437b/">LinkedIn</a> · <a href="https://github.com/Ali1041">GitHub</a></p>
+
+  <footer>
+    Ali Amin · Lahore, Pakistan<br>
+    Privacy: this site uses no cookies or tracking. If you share data during an engagement, it's accessed read-only with your permission, kept only as long as agreed, and deleted on request.
+  </footer>
+</div>
+</body>
+</html>
