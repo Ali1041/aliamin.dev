@@ -115,6 +115,10 @@
   }
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rise{opacity:1;transform:none;transition:none}}
 </style>
+<script>
+!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled getFeatureFlag onFeatureFlags getSurveys get_distinct_id identify alias set_config startSessionRecording stopSessionRecording".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+posthog.init('phc_oJ3ue7zcCpdsUPdEYsEJRdfmgRJGNKU4WrUaT8MD4X7Z',{api_host:'https://us.i.posthog.com',persistence:'sessionStorage',person_profiles:'identified_only',session_recording:{maskAllInputs:true}});
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -238,7 +242,7 @@
 
 <div class="wrap foot">
   <span>© 2026 Ali Amin</span>
-  <span><a href="https://www.linkedin.com/in/ali-amin-2921437b/">LinkedIn</a> · <a href="https://github.com/Ali1041">GitHub</a> · No cookies or tracking.</span>
+  <span><a href="https://www.linkedin.com/in/ali-amin-2921437b/">LinkedIn</a> · <a href="https://github.com/Ali1041">GitHub</a> · No cookies. Anonymous usage analytics.</span>
 </div>
 
 <script>
@@ -285,6 +289,14 @@
   }));
   vis.observe(fig);
 })();
+</script>
+<script>
+// carry UTM / ref tags from the email link onto Calendly links, so bookings show their source
+(function(){var q=new URLSearchParams(location.search),keep=new URLSearchParams();
+q.forEach(function(v,k){if(/^utm_|^r$/.test(k))keep.set(k==='r'?'utm_content':k,v);});
+if(![...keep.keys()].length)return;
+document.querySelectorAll('a[href*="calendly.com"]').forEach(function(a){var u=new URL(a.href);keep.forEach(function(v,k){u.searchParams.set(k,v)});a.href=u.toString();
+a.addEventListener('click',function(){window.posthog&&posthog.capture('book_call_click',{location:a.textContent.trim()})});});})();
 </script>
 </body>
 </html>
