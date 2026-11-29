@@ -3,74 +3,286 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ali Amin · STR integrations</title>
-<meta name="description" content="Ali Amin builds owner-reporting checks and PMS integrations for short-term-rental operators. Make the numbers in owner reports checkable before they go out.">
+<title>Ali Amin · Integrations and checks for vacation-rental operators</title>
+<meta name="description" content="Ali Amin builds the integrations and checks vacation-rental operators need around their PMS: owner reporting that's right before release, and new portfolios onboarded without the manual mess.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
-  :root { --ink:#16181d; --muted:#5b6170; --line:#e4e6eb; --accent:#1f5f4a; --bg:#fbfbf9; }
-  * { box-sizing:border-box; }
-  body { margin:0; font:17px/1.6 Georgia, "Iowan Old Style", serif; color:var(--ink); background:var(--bg); }
-  .wrap { max-width:720px; margin:0 auto; padding:56px 24px 40px; }
-  header { display:flex; gap:20px; align-items:center; margin-bottom:40px; }
-  header .mono { width:76px; height:76px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font:600 26px/1 system-ui, sans-serif; flex:none; }
-  h1 { font-size:30px; line-height:1.2; margin:0; font-weight:600; }
-  .role { color:var(--muted); font:15px/1.4 system-ui, sans-serif; margin-top:4px; }
-  h2 { font:600 13px/1 system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); margin:44px 0 12px; }
-  .lead { font-size:22px; line-height:1.45; margin:0 0 8px; }
-  p, li { margin:0 0 12px; }
-  ul { padding-left:20px; }
-  table { width:100%; border-collapse:collapse; font:15px/1.5 system-ui, sans-serif; }
-  td, th { text-align:left; vertical-align:top; padding:10px 8px; border-top:1px solid var(--line); }
-  th { color:var(--muted); font-weight:500; width:28%; }
-  .example { font:14px/1.5 ui-monospace, Menlo, monospace; background:#fff; border:1px solid var(--line); border-radius:6px; padding:16px; overflow-x:auto; }
-  .example b { color:#a33; font-weight:600; }
-  a { color:var(--accent); }
-  footer { margin-top:56px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font:14px/1.6 system-ui, sans-serif; }
+  :root{
+    --paper:#F3F5F1; --sheet:#FFFFFF; --ink:#1B2433; --body:#2C3646; --muted:#5E6B78;
+    --rule:#D6DED3; --pass:#1E7A4F; --flag:#B3261E; --flag-wash:#FBEDEB; --focus:#2F5BD3;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 "Public Sans",system-ui,sans-serif;font-feature-settings:"tnum" 1}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:4px}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+
+  nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0;gap:20px}
+  .mark{font:700 19px/1 "Bricolage Grotesque",sans-serif;text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
+  .links{display:flex;gap:26px;align-items:center;font-size:15px}
+  .links a{text-decoration:none;color:var(--body)}
+  .links a:hover{color:var(--ink)}
+  .links .talk{font-weight:600;color:var(--ink);border-bottom:2px solid var(--ink);padding-bottom:2px}
+
+  /* hero */
+  .hero{display:grid;grid-template-columns:1fr 1.2fr;gap:48px;align-items:center;padding:40px 0 96px}
+  h1{font:800 clamp(38px,4.6vw,56px)/1.04 "Bricolage Grotesque",sans-serif;letter-spacing:-.025em;margin:0 0 24px}
+  .lede{font-size:19px;line-height:1.55;color:var(--body);max-width:31em;margin:0 0 32px}
+  .ctas{display:flex;gap:14px;flex-wrap:wrap}
+  .btn{display:inline-block;font:600 16px "Public Sans",sans-serif;padding:14px 22px;border-radius:8px;text-decoration:none;border:2px solid var(--ink)}
+  .btn.primary{background:var(--ink);color:#fff}
+  .btn.ghost{color:var(--ink)}
+  .stackline{margin-top:28px;font-size:14px;color:var(--muted)}
+
+  /* the one bold element: a live stack */
+  .flow{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:18px 18px 14px;box-shadow:0 18px 40px -26px rgba(27,36,51,.4)}
+  .flow svg{display:block;width:100%;height:auto}
+  .node rect{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}
+  .node text{font:600 15.5px "Public Sans",sans-serif;fill:var(--ink)}
+  .node .sub{font:400 12.5px "Public Sans",sans-serif;fill:var(--muted)}
+  .gate rect{fill:var(--ink)}
+  .gate text{fill:#fff;font:700 16px "Bricolage Grotesque",sans-serif}
+  .gate .sub{fill:#C9D1DB;font:400 12.5px "Public Sans",sans-serif}
+  .wire{fill:none;stroke:var(--rule);stroke-width:2}
+  .wire.out{stroke:#BFD8C9}
+  .tray rect{fill:var(--flag-wash);stroke:var(--flag);stroke-dasharray:4 3}
+  .tray text{font:600 13.5px "Public Sans",sans-serif;fill:var(--flag)}
+  .owner rect{fill:#EAF4EE;stroke:var(--pass);stroke-width:1.5}
+  .owner text{fill:var(--pass)}
+  .legend{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted);padding:10px 4px 0;border-top:1px solid var(--rule);margin-top:8px}
+  .legend b{color:var(--ink);font-weight:600}
+  .legend .r{color:var(--flag)}
+  .legend .g{color:var(--pass)}
+
+  /* sections */
+  section{padding:88px 0;border-top:1px solid var(--rule)}
+  h2.big{font:800 clamp(30px,3.6vw,44px)/1.08 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;margin:0 0 16px;max-width:18em}
+  .intro{color:var(--body);max-width:40em;margin:0 0 44px}
+
+  .offers{display:grid;grid-template-columns:1.35fr 1fr;gap:24px;align-items:stretch}
+  .offer{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:32px;display:flex;flex-direction:column}
+  .offer.main{border:2px solid var(--ink)}
+  .offer .tag{font-size:14px;font-weight:600;color:var(--pass);margin:0 0 10px}
+  .offer h3{font:800 28px/1.12 "Bricolage Grotesque",sans-serif;letter-spacing:-.015em;margin:0 0 12px}
+  .offer p{color:var(--body);margin:0 0 18px}
+  .offer ul{margin:0 0 24px;padding-left:20px;color:var(--body)}
+  .offer li{margin-bottom:8px}
+  .offer .go{margin-top:auto;font-weight:600;text-decoration:none;border-bottom:2px solid currentColor;align-self:flex-start;padding-bottom:2px}
+  .mini{border:1px solid var(--rule);border-radius:4px;font-size:13.5px;margin:0 0 22px;overflow:hidden}
+  .mini div{display:flex;justify-content:space-between;gap:12px;padding:7px 12px;border-bottom:1px solid var(--rule)}
+  .mini div:last-child{border-bottom:0}
+  .mini .bad{background:var(--flag-wash);color:var(--flag)}
+  .mini .ok span:first-child::before{content:"✓ ";color:var(--pass);font-weight:700}
+  .mini .bad span:first-child::before{content:"! ";font-weight:700}
+
+  .proof{display:grid;grid-template-columns:repeat(2,1fr);border-top:2px solid var(--ink)}
+  .proof div{padding:22px 28px 22px 0;border-bottom:1px solid var(--rule)}
+  .proof div:nth-child(odd){border-right:1px solid var(--rule)}
+  .proof div:nth-child(even){padding-left:28px}
+  .proof h3{font:700 19px/1.3 "Bricolage Grotesque",sans-serif;margin:0 0 6px}
+  .proof p{margin:0;color:var(--body);font-size:16px}
+  .note{font-size:14px;color:var(--muted);margin-top:20px;max-width:46em}
+
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+  .rules{list-style:none;padding:0;margin:0}
+  .rules li{padding:16px 0 16px 34px;border-bottom:1px solid var(--rule);position:relative;color:var(--body)}
+  .rules li::before{content:"✓";position:absolute;left:4px;top:15px;color:var(--pass);font-weight:700}
+  .rules b{color:var(--ink);font-weight:600}
+
+  .close{background:var(--ink);color:#fff;border-top:0}
+  .close h2.big{color:#fff}
+  .close .intro{color:#C9D1DB}
+  .close .btn.primary{background:#fff;color:var(--ink);border-color:#fff}
+  .close .btn.ghost{color:#fff;border-color:#fff}
+  .foot{padding:28px 0;font-size:14px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  /* single orchestrated reveal for the hero, gentle reveal for sections */
+  .rise{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
+  .rise.in{opacity:1;transform:none}
+  .hero .rise:nth-child(2){transition-delay:.08s}
+  .hero .rise:nth-child(3){transition-delay:.16s}
+
+  @media (max-width:920px){
+    .hero,.split,.offers{grid-template-columns:1fr;gap:36px}
+    .proof{grid-template-columns:1fr}
+    .proof div,.proof div:nth-child(even){padding:20px 0;border-right:0}
+    .links a:not(.talk){display:none}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rise{opacity:1;transform:none;transition:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="mono" aria-hidden="true">AA</div>
-    <div>
-      <h1>Ali Amin</h1>
-      <div class="role">STR integrations engineer · Lahore, Pakistan · works US Eastern and Pacific hours</div>
+  <nav aria-label="Main">
+    <a class="mark" href="/">Ali Amin</a>
+    <div class="links">
+      <a href="/owner-reporting/">Owner reporting</a>
+      <a href="#onboarding">New portfolios</a>
+      <a href="#work">Experience</a>
+      <a class="talk" href="mailto:ali@aliamin.dev?subject=Hello%20from%20aliamin.dev">Talk to me</a>
     </div>
-  </header>
+  </nav>
 
-  <p class="lead">I make the numbers your team uses for owner reporting checkable before they go out, without replacing your PMS.</p>
-  <p>I've worked on owner-reporting approvals and PMS reconciliation for vacation-rental operators: combining reservations, accounting entries, recurring fees and expenses; effective-dated fees; excluding already-exported expenses; departmental approvals; and KPI definitions across Guesty and Hostaway data, including owner stays and archived listings.</p>
+  <div class="hero">
+    <div>
+      <h1 class="rise">The work between your systems, done by software instead of your team.</h1>
+      <p class="lede rise">I build the integrations and checks vacation-rental operators need around their PMS. Owner statements that are right before owners read them. New homes onboarded without weeks of manual cleanup.</p>
+      <div class="ctas rise">
+        <a class="btn primary" href="/owner-reporting/">See the owner-statement check</a>
+        <a class="btn ghost" href="mailto:ali@aliamin.dev?subject=Hello%20from%20aliamin.dev">Email me</a>
+      </div>
+      <p class="stackline">Works alongside Guesty, Hostaway, Streamline, Track, Breezeway and QuickBooks.</p>
+    </div>
 
-  <h2>What you get</h2>
-  <p>A source-to-report check for one recurring report. Before release, it lists every difference between what the source data says and what the report says, with:</p>
-  <ul>
-    <li>the source rows behind each flagged number,</li>
-    <li>the rule that was applied, in plain language,</li>
-    <li>an approve, override or defer decision recorded by your reviewer.</li>
-  </ul>
-  <p>Financial calculations stay deterministic. Your team keeps accounting judgment, approval, publication and payments. No new portal and no PMS replacement.</p>
+    <figure class="flow rise" aria-label="Animated diagram: records from your PMS, operations and accounting pass through a check before reaching owners; mismatches are held for review.">
+      <svg viewBox="0 0 560 380" role="img" aria-hidden="true" id="flowsvg">
+        <path class="wire" id="w1" d="M150 60 C 230 60, 230 190, 268 190"/>
+        <path class="wire" id="w2" d="M150 190 L 268 190"/>
+        <path class="wire" id="w3" d="M150 320 C 230 320, 230 190, 268 190"/>
+        <path class="wire out" id="wo" d="M392 190 L 430 190"/>
+        <path class="wire" id="wx" d="M330 222 L 330 292" style="stroke:#E9C3BF"/>
 
-  <h2>Example (synthetic data)</h2>
-  <div class="example">Owner report: Unit 14, October<br>
-  <b>FLAG</b> Reservation R-2291: cleaning fee $165 applied; fee schedule changed to $185 on 01 Oct (check-in 03 Oct). Difference $20.<br>
-  <b>FLAG</b> Expense E-7730 ($240, HVAC repair) already exported in September statement; appears again.<br>
-  PASS&nbsp; 41 other reservation and expense lines match source.<br>
-  Reviewer: approve / override / defer, with reason</div>
+        <g class="node"><rect x="10" y="30" width="140" height="60" rx="8"/><text x="24" y="56">PMS</text><text class="sub" x="24" y="74">bookings, fees</text></g>
+        <g class="node"><rect x="10" y="160" width="140" height="60" rx="8"/><text x="24" y="186">Operations</text><text class="sub" x="24" y="204">cleans, repairs</text></g>
+        <g class="node"><rect x="10" y="290" width="140" height="60" rx="8"/><text x="24" y="316">Accounting</text><text class="sub" x="24" y="334">trust, expenses</text></g>
 
-  <h2>How an engagement works</h2>
-  <table>
-    <tr><th>Validation<br>$1,000, once</th><td>One workflow, one month of historical data, delivered within 10 business days. I check whether your PMS or accountant already covers it, confirm read-only access, and agree the checks. You get a go/no-go and a fixed build quote. Credited toward the build if you go ahead.</td></tr>
-    <tr><th>Build<br>quoted after validation</th><td>One PMS plus at most one other source. Named checks, source trace, replay of past periods, reviewer handling and handoff. Accepted against tests agreed with your finance reviewer.</td></tr>
-    <tr><th>Support<br>optional</th><td>Only if there is real ongoing work: monitoring the named checks, fixes, and a capped improvement allowance.</td></tr>
-  </table>
-  <p>If your existing system already catches the problem, I'll tell you and we stop there.</p>
+        <g class="gate"><rect x="268" y="158" width="124" height="64" rx="10"/><text x="282" y="186">Check</text><text class="sub" x="282" y="205">traced to source</text></g>
 
-  <h2>Contact</h2>
-  <p><a href="mailto:ali@aliamin.dev">ali@aliamin.dev</a> · <a href="https://www.linkedin.com/in/ali-amin-2921437b/">LinkedIn</a> · <a href="https://github.com/Ali1041">GitHub</a></p>
+        <g class="node owner"><rect x="430" y="150" width="120" height="80" rx="8"/><text x="444" y="180">Owners</text><text class="sub" x="444" y="198" style="fill:#3E7A5C">statements,</text><text class="sub" x="444" y="214" style="fill:#3E7A5C">updates</text></g>
 
-  <footer>
-    Ali Amin · Lahore, Pakistan<br>
-    Privacy: this site uses no cookies or tracking. If you share data during an engagement, it's accessed read-only with your permission, kept only as long as agreed, and deleted on request.
-  </footer>
+        <g class="tray"><rect x="262" y="292" width="136" height="54" rx="8"/><text x="276" y="316">Held for review</text><text id="heldcount" x="276" y="334" style="font-weight:400">0 exceptions</text></g>
+
+        <g id="dots"></g>
+      </svg>
+      <figcaption class="legend"><span><b id="passcount">0</b> <span class="g">lines matched source</span></span><span><b id="flagcount">0</b> <span class="r">caught before owners saw them</span></span><span>Illustration</span></figcaption>
+    </figure>
+  </div>
 </div>
+
+<section>
+  <div class="wrap">
+    <h2 class="big">Two jobs I take on</h2>
+    <p class="intro">Each one starts small and paid, on your real data, so you see results before committing to a build.</p>
+    <div class="offers">
+      <article class="offer main">
+        <p class="tag">Keep owners longer</p>
+        <h3>Owner reporting that's right before release</h3>
+        <p>Owners leave when they feel in the dark or catch a mistake before you do. I add a pre-release check to your owner statements: every fee, expense and payout traced to its source, with exceptions for your team to approve.</p>
+        <div class="mini" aria-label="Example statement lines">
+          <div class="ok"><span>Reservation R-2284</span><span>$1,840.00</span></div>
+          <div class="bad"><span>Cleaning fee on old rate</span><span>$165.00</span></div>
+          <div class="bad"><span>Repair billed twice</span><span>−$240.00</span></div>
+          <div class="ok"><span>Pool service E-7741</span><span>−$95.00</span></div>
+        </div>
+        <a class="go" href="/owner-reporting/">Try the live check</a>
+      </article>
+      <article class="offer" id="onboarding">
+        <p class="tag">Grow without the mess</p>
+        <h3>New portfolios onboarded cleanly</h3>
+        <p>Taking on homes from another manager, opening a new market, or switching PMS? The data is what slips. I map and reconcile it, connect your systems, and make sure the new homes' first statements are right.</p>
+        <ul>
+          <li>Owner, unit and fee data mapped and checked</li>
+          <li>Opening balances reconciled before first payout</li>
+          <li>Market-specific fee rules set up and tested</li>
+        </ul>
+        <a class="go" href="mailto:ali@aliamin.dev?subject=Onboarding%20a%20new%20portfolio">Talk about an onboarding</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <div class="wrap">
+    <h2 class="big">Built inside vacation-rental operations</h2>
+    <p class="intro">I'm a senior full-stack engineer (TypeScript, Python, Postgres). Most of my recent work has been inside short-term-rental companies, on the systems finance and operations teams use every day.</p>
+    <div class="proof">
+      <div><h3>Owner-statement approvals</h3><p>Combining reservations, accounting entries, recurring fees and expenses into statements with departmental approvals and controlled publication.</p></div>
+      <div><h3>PMS reconciliation</h3><p>Effective-dated fee rules, excluding already-exported expenses, and tracing statement lines back to source records.</p></div>
+      <div><h3>Portfolio KPIs across PMSs</h3><p>Normalising Guesty and Hostaway data per organisation, with clear rules for owner stays and archived listings.</p></div>
+      <div><h3>Sync and freshness</h3><p>Incremental syncs, data freshness tracking, and handling partial failures so reports never silently go stale.</p></div>
+    </div>
+    <p class="note">Client names and data stay confidential. I can walk through examples on a call.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap split">
+    <div>
+      <h2 class="big">How I work</h2>
+      <p class="intro" style="margin-bottom:0">You deal with me directly, not an agency. Based in Lahore, working US Eastern and Pacific hours.</p>
+    </div>
+    <ul class="rules">
+      <li><b>Your systems stay.</b> No new portal, no PMS switch.</li>
+      <li><b>Money math is plain rules.</b> Readable, testable, never guessed by AI. AI only helps summarise exceptions.</li>
+      <li><b>Your team approves.</b> Nothing is published or paid automatically.</li>
+      <li><b>Read-only by default.</b> Minimal data kept, deleted when we're done.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="close">
+  <div class="wrap">
+    <h2 class="big">Tell me which report or migration is costing your team the most time.</h2>
+    <p class="intro">Include your PMS and roughly how many homes. I reply within one US business day.</p>
+    <div class="ctas">
+      <a class="btn primary" href="mailto:ali@aliamin.dev?subject=Hello%20from%20aliamin.dev">Email ali@aliamin.dev</a>
+      <a class="btn ghost" href="https://www.linkedin.com/in/ali-amin-2921437b/">Message on LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<div class="wrap foot">
+  <span>© 2026 Ali Amin</span>
+  <span><a href="https://www.linkedin.com/in/ali-amin-2921437b/">LinkedIn</a> · <a href="https://github.com/Ali1041">GitHub</a> · No cookies or tracking.</span>
+</div>
+
+<script>
+(function(){
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // reveal
+  const els=[...document.querySelectorAll('.rise')];
+  if(reduce||!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));}
+  else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.15});
+    els.forEach(e=>io.observe(e)); requestAnimationFrame(()=>document.querySelectorAll('.hero .rise').forEach(e=>e.classList.add('in')));}
+
+  // flow animation
+  const NS='http://www.w3.org/2000/svg', g=document.getElementById('dots');
+  const ins=['w1','w2','w3'].map(id=>document.getElementById(id));
+  const out=document.getElementById('wo'), held=document.getElementById('wx');
+  const pc=document.getElementById('passcount'), fc=document.getElementById('flagcount'), hc=document.getElementById('heldcount');
+  let pass=0, flag=0, n=0;
+  if(reduce){pc.textContent='412';fc.textContent='9';hc.textContent='9 exceptions';return;}
+  const INK='#1B2433', OK='#1E7A4F', BAD='#B3261E';
+  function spawn(){
+    const w=ins[n%3]; n++;
+    const isBad = (n%7===3);
+    const c=document.createElementNS(NS,'circle'); c.setAttribute('r','5'); c.setAttribute('fill',INK); g.appendChild(c);
+    const segs=[[w,1600],[isBad?held:out,isBad?700:900]];
+    let i=0, t0=null;
+    function step(ts){
+      if(!t0) t0=ts;
+      const [p,dur]=segs[i], L=p.getTotalLength(), k=Math.min(1,(ts-t0)/dur);
+      const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      const pt=p.getPointAtLength(L*e); c.setAttribute('cx',pt.x); c.setAttribute('cy',pt.y);
+      if(k<1){requestAnimationFrame(step);return;}
+      if(i===0){ c.setAttribute('fill',isBad?BAD:OK); i=1; t0=null; requestAnimationFrame(step); return; }
+      if(isBad){flag++;fc.textContent=flag;hc.textContent=flag+(flag===1?' exception':' exceptions');}
+      else{pass++;pc.textContent=pass;}
+      c.animate([{opacity:1},{opacity:0}],{duration:400}).onfinish=()=>c.remove();
+    }
+    requestAnimationFrame(step);
+  }
+  let timer=null;
+  const fig=document.getElementById('flowsvg');
+  const vis=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting&&!timer){spawn();timer=setInterval(()=>{if(!document.hidden)spawn();},520);}
+    else if(!e.isIntersecting&&timer){clearInterval(timer);timer=null;}
+  }));
+  vis.observe(fig);
+})();
+</script>
 </body>
 </html>
