@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner reporting checks · Ali Amin</title>
+<meta name="description" content="A pre-release check for vacation-rental owner statements: every fee, expense and payout traced to its source in your PMS, with exceptions flagged for your finance team before owners see them.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F3F5F1;      /* working-paper white, cool */
+    --sheet:#FFFFFF;
+    --ink:#1B2433;        /* statement ink */
+    --muted:#5E6B78;
+    --rule:#D6DED3;       /* ledger rule */
+    --pass:#1E7A4F;       /* audit tick green */
+    --flag:#B3261E;       /* red pencil */
+    --flag-wash:#FBEDEB;
+    --focus:#2F5BD3;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 "Public Sans",system-ui,sans-serif;font-feature-settings:"tnum" 1}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:4px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+
+  /* nav */
+  nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+  .mark{font:700 19px/1 "Bricolage Grotesque",sans-serif;text-decoration:none;letter-spacing:-.01em}
+  .mark small{font:500 14px "Public Sans",sans-serif;color:var(--muted);margin-left:10px;letter-spacing:0}
+  nav .talk{font-weight:600;font-size:15px;text-decoration:none;border-bottom:2px solid var(--ink);padding-bottom:2px}
+
+  /* hero */
+  .hero{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:start;padding:44px 0 88px}
+  h1{font:800 clamp(40px,5.4vw,66px)/1.02 "Bricolage Grotesque",sans-serif;letter-spacing:-.025em;margin:0 0 24px}
+  .lede{font-size:19px;line-height:1.55;color:#2C3646;max-width:30em;margin:0 0 32px}
+  .ctas{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .btn{display:inline-block;font:600 16px "Public Sans",sans-serif;padding:14px 22px;border-radius:8px;text-decoration:none;cursor:pointer;border:2px solid var(--ink)}
+  .btn.primary{background:var(--ink);color:#fff}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .fine{font-size:14px;color:var(--muted);margin-top:18px}
+
+  /* the statement: the one bold element */
+  .stmt{background:var(--sheet);border:1px solid var(--rule);border-radius:4px;box-shadow:0 1px 0 var(--rule),0 18px 40px -24px rgba(27,36,51,.35);position:relative}
+  .stmt header{padding:18px 22px 14px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:12px;align-items:end}
+  .stmt h2{font:700 18px/1.2 "Bricolage Grotesque",sans-serif;margin:0}
+  .stmt .meta{font-size:13px;color:var(--muted)}
+  .stmt table{width:100%;border-collapse:collapse;font-size:14.5px}
+  .stmt td{padding:9px 22px;border-bottom:1px solid var(--rule);vertical-align:top}
+  .stmt td.amt{text-align:right;white-space:nowrap;width:1%}
+  .stmt td.tick{width:34px;padding-left:0;padding-right:16px;text-align:center;font-weight:700}
+  .stmt tr.total td{border-bottom:none;border-top:2px solid var(--ink);font-weight:600}
+  .stmt tr .note{display:none;font-size:13px;line-height:1.45;color:var(--flag);margin-top:6px}
+  .stmt tr.flagged{background:var(--flag-wash)}
+  .stmt tr.flagged .note{display:block}
+  .stmt tr.flagged .amt span{outline:2px solid var(--flag);outline-offset:3px;border-radius:999px;padding:0 4px}
+  .stmt .t-pass{color:var(--pass)}
+  .stmt .t-flag{color:var(--flag)}
+  .stmt footer{padding:16px 22px 20px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid var(--rule)}
+  .verdict{font-size:14px;color:var(--muted);min-height:1.4em}
+  .verdict b{color:var(--flag)}
+  .run{font:600 15px "Public Sans",sans-serif;background:var(--pass);color:#fff;border:0;border-radius:8px;padding:11px 18px;cursor:pointer}
+  .run[disabled]{opacity:.55;cursor:default}
+  .synthetic{position:absolute;top:-11px;right:16px;background:var(--paper);border:1px solid var(--rule);border-radius:999px;font-size:12px;padding:2px 10px;color:var(--muted)}
+  .decide{display:none;gap:8px;margin-top:8px}
+  tr.flagged .decide{display:flex}
+  .decide button{font:500 12.5px "Public Sans",sans-serif;border:1px solid var(--flag);background:#fff;color:var(--flag);border-radius:6px;padding:3px 9px;cursor:pointer}
+  .decide button[aria-pressed="true"]{background:var(--flag);color:#fff}
+
+  /* sections */
+  section{padding:84px 0;border-top:1px solid var(--rule)}
+  h2.big{font:800 clamp(30px,3.6vw,44px)/1.08 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;margin:0 0 16px;max-width:18em}
+  .intro{color:#2C3646;max-width:38em;margin:0 0 44px}
+
+  .errors{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border-top:2px solid var(--ink)}
+  .err{padding:26px 28px 28px 0;border-bottom:1px solid var(--rule)}
+  .err:nth-child(odd){border-right:1px solid var(--rule)}
+  .err:nth-child(even){padding-left:28px}
+  .err h3{font:700 20px/1.25 "Bricolage Grotesque",sans-serif;margin:0 0 8px}
+  .err p{margin:0;color:#2C3646}
+  .err .catch{display:block;margin-top:12px;font-size:15px;color:var(--pass);font-weight:600}
+
+  .steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;counter-reset:s}
+  .steps li{counter-increment:s;background:var(--sheet);border:1px solid var(--rule);border-radius:4px;padding:26px 24px}
+  .steps li::before{content:counter(s);display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid var(--ink);font:700 16px "Bricolage Grotesque",sans-serif;margin-bottom:16px}
+  .steps h3{font:700 21px/1.2 "Bricolage Grotesque",sans-serif;margin:0 0 4px}
+  .steps .price{font-weight:600;color:var(--pass);margin:0 0 12px}
+  .steps p{margin:0;font-size:16px;color:#2C3646}
+
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+  .yours li{margin-bottom:12px}
+  .yours{padding-left:20px;margin:0}
+
+  .faq details{border-bottom:1px solid var(--rule);padding:18px 0}
+  .faq summary{font:700 19px/1.3 "Bricolage Grotesque",sans-serif;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";font-weight:500;color:var(--muted)}
+  .faq details[open] summary::after{content:"–"}
+  .faq p{margin:12px 0 0;color:#2C3646;max-width:44em}
+
+  .close{background:var(--ink);color:#fff;border-top:0}
+  .close h2.big{color:#fff}
+  .close .intro{color:#C9D1DB}
+  .close .btn.primary{background:#fff;color:var(--ink);border-color:#fff}
+  .close .btn.ghost{color:#fff;border-color:#fff}
+  .foot{padding:28px 0;font-size:14px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  @media (max-width:520px){.mark small{display:none}}
+  @media (max-width:900px){
+    .hero,.split{grid-template-columns:1fr;gap:40px}
+    .steps{grid-template-columns:1fr}
+    .errors{grid-template-columns:1fr}
+    .err,.err:nth-child(even){padding:22px 0;border-right:0}
+    .stmt td{padding:8px 14px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+  .stmt tr{transition:background-color .35s ease}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav aria-label="Main">
+    <a class="mark" href="/">Ali Amin <small>Owner-statement checks</small></a>
+    <a class="talk" href="mailto:ali@aliamin.dev?subject=Owner%20statement%20check">Talk to me</a>
+  </nav>
+
+  <div class="hero">
+    <div>
+      <h1>Owner statements that are right before owners read them.</h1>
+      <p class="lede">I add a pre-release check to your owner reporting. Every fee, expense and payout is traced back to its source in your PMS, and anything that doesn't match is flagged for your finance team to approve or fix. No new portal, no PMS switch.</p>
+      <div class="ctas">
+        <a class="btn primary" href="mailto:ali@aliamin.dev?subject=Check%20one%20past%20month">Check one past month</a>
+        <a class="btn ghost" href="#how">How it works</a>
+      </div>
+      <p class="fine">For vacation-rental managers with a finance or owner-accounting team. Works alongside Guesty, Hostaway, Streamline, Track and others.</p>
+    </div>
+
+    <div class="stmt" id="stmt" aria-live="polite">
+      <span class="synthetic">Synthetic example</span>
+      <header>
+        <div><h2>Owner statement · Unit 14</h2><div class="meta">October · before release</div></div>
+        <div class="meta">Payout to owner</div>
+      </header>
+      <table>
+        <tbody>
+          <tr data-r="pass"><td class="tick" aria-hidden="true"></td><td>Reservation R-2284 · 4 nights</td><td class="amt"><span>$1,840.00</span></td></tr>
+          <tr data-r="flag" data-v="20"><td class="tick" aria-hidden="true"></td><td>Cleaning fee · R-2291 (check-in 03 Oct)
+            <div class="note">Fee schedule changed to $185 on 01 Oct; $165 was applied. Source: booking R-2291, fee rule v4.</div>
+            <div class="decide" role="group" aria-label="Reviewer decision"><button type="button" aria-pressed="false">Approve fix</button><button type="button" aria-pressed="false">Override</button><button type="button" aria-pressed="false">Defer</button></div>
+          </td><td class="amt"><span>$165.00</span></td></tr>
+          <tr data-r="pass"><td class="tick" aria-hidden="true"></td><td>Management fee · 20% of rent</td><td class="amt"><span>−$368.00</span></td></tr>
+          <tr data-r="flag" data-v="240"><td class="tick" aria-hidden="true"></td><td>HVAC repair · E-7730
+            <div class="note">Already billed on the September statement (exported 30 Sep). Source: expense E-7730, export batch 0930.</div>
+            <div class="decide" role="group" aria-label="Reviewer decision"><button type="button" aria-pressed="false">Approve fix</button><button type="button" aria-pressed="false">Override</button><button type="button" aria-pressed="false">Defer</button></div>
+          </td><td class="amt"><span>−$240.00</span></td></tr>
+          <tr data-r="pass"><td class="tick" aria-hidden="true"></td><td>Pool service · E-7741</td><td class="amt"><span>−$95.00</span></td></tr>
+          <tr class="total"><td class="tick"></td><td>Payout</td><td class="amt" id="payout">$1,302.00</td></tr>
+        </tbody>
+      </table>
+      <footer>
+        <div class="verdict" id="verdict">5 lines, not yet checked against source.</div>
+        <button class="run" id="run" type="button">Run the check</button>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2 class="big">The errors that reach owners are the ones nobody's job is to catch.</h2>
+    <p class="intro">Your PMS calculates the statement. Your team reviews it. The gap is the rules in between, which change quietly and are easy to miss when you're reviewing hundreds of statements a month.</p>
+    <div class="errors">
+      <div class="err"><h3>Fees that changed mid-month</h3><p>A new cleaning or service fee takes effect on the 1st, but bookings that span the change keep the old rate.</p><span class="catch">Checked against the fee rule in force on each date.</span></div>
+      <div class="err"><h3>Expenses billed twice</h3><p>A repair already exported on last month's statement shows up again after an edit or a re-sync.</p><span class="catch">Checked against what was already exported.</span></div>
+      <div class="err"><h3>Owner stays counted as revenue</h3><p>An owner's own stay inflates the revenue figure in the report they're comparing year over year.</p><span class="catch">Checked against your stay-type rules.</span></div>
+      <div class="err"><h3>Numbers that shift when listings are archived</h3><p>Archive a home and last year's portfolio totals quietly change, so trends stop comparing like with like.</p><span class="catch">Checked against a fixed historical population.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2 class="big">Start with one past month. Decide with real results.</h2>
+    <p class="intro">You don't commit to a build until you've seen what the check finds in your own data.</p>
+    <ol class="steps">
+      <li><h3>Validation</h3><p class="price">$1,000, once</p><p>One report, one past month, read-only access. I check whether your PMS or accountant already covers it, run the checks we agree, and show you every exception with its source. Delivered within 10 business days. Credited to the build if you go ahead.</p></li>
+      <li><h3>Build</h3><p class="price">Fixed quote after validation</p><p>The agreed checks run before every release: source trace, replay of past months, and an approve, override or defer step for your reviewer. Accepted against tests your finance lead signs off.</p></li>
+      <li><h3>Ongoing support</h3><p class="price">Optional</p><p>Only if there's real ongoing work: watching the checks, fixing breaks when a PMS changes, and adding new rules as you grow.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="wrap split">
+    <div>
+      <h2 class="big">What stays yours</h2>
+      <ul class="yours">
+        <li>Your PMS and accounting stay exactly as they are.</li>
+        <li>Every calculation is a plain rule you can read. No AI guessing at money.</li>
+        <li>Your team approves every exception. Nothing is published or paid automatically.</li>
+        <li>Read-only access, minimal data kept, deleted when we're done.</li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="big">Who you'd work with</h2>
+      <p>I'm Ali Amin, a senior full-stack engineer who has spent the last years inside vacation-rental operations: owner-statement approvals, PMS reconciliation, effective-dated fees, excluding already-exported expenses, and KPI definitions across Guesty and Hostaway data.</p>
+      <p>I'm based in Lahore and work US Eastern and Pacific hours. You deal with me directly, not an agency.</p>
+      <p><a href="https://www.linkedin.com/in/ali-amin-2921437b/">LinkedIn</a> · <a href="https://github.com/Ali1041">GitHub</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="faq">
+  <div class="wrap">
+    <h2 class="big">Questions finance leads ask</h2>
+    <details><summary>Our PMS already produces owner statements. Why add this?</summary><p>It does, and it calculates them the way it's configured. This checks the configuration against your own rules and history before release. If your PMS or accountant already catches these, validation will show that and we stop there.</p></details>
+    <details><summary>Do you need write access to anything?</summary><p>No. Read-only exports or API access, under your PMS vendor's rules. Some vendors require partner approval for direct integrations; in that case we start from exports.</p></details>
+    <details><summary>Will this replace our bookkeeper or accountant?</summary><p>No. Accounting judgment stays with them. This gives them a list of exceptions with sources, so their review time goes to the lines that need it.</p></details>
+    <details><summary>What happens after the $1,000 validation?</summary><p>You get a go or no-go, the exceptions found, and a fixed quote for the build. If it's not worth building, you keep the findings.</p></details>
+  </div>
+</section>
+
+<section class="close">
+  <div class="wrap">
+    <h2 class="big">Find out what last month's statements would have flagged.</h2>
+    <p class="intro">Tell me which PMS you use and which report goes to owners. I'll reply within one US business day.</p>
+    <div class="ctas">
+      <a class="btn primary" href="mailto:ali@aliamin.dev?subject=Check%20one%20past%20month">Email ali@aliamin.dev</a>
+      <a class="btn ghost" href="https://www.linkedin.com/in/ali-amin-2921437b/">Message on LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<div class="wrap foot">
+  <span>© 2026 Ali Amin</span>
+  <span>No cookies or tracking on this site. Engagement data is read-only, kept only as long as agreed, and deleted on request.</span>
+</div>
+
+<script>
+(function(){
+  const rows=[...document.querySelectorAll('#stmt tr[data-r]')];
+  const run=document.getElementById('run'), verdict=document.getElementById('verdict'), payout=document.getElementById('payout');
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let done=false;
+  run.addEventListener('click',()=>{
+    if(done){reset();return;}
+    run.disabled=true; verdict.textContent='Tracing each line to source…';
+    rows.forEach((tr,i)=>{
+      setTimeout(()=>{
+        const t=tr.querySelector('.tick');
+        if(tr.dataset.r==='pass'){t.textContent='✓';t.className='tick t-pass';t.setAttribute('aria-label','Matches source');}
+        else{t.textContent='!';t.className='tick t-flag';tr.classList.add('flagged');t.setAttribute('aria-label','Does not match source');}
+        if(i===rows.length-1){
+          verdict.innerHTML='<b>2 exceptions</b> · owner payout off by $260 · 3 lines match source';
+          run.textContent='Reset'; run.disabled=false; done=true;
+        }
+      }, reduce?0:450*(i+1));
+    });
+  });
+  function reset(){
+    rows.forEach(tr=>{tr.classList.remove('flagged');const t=tr.querySelector('.tick');t.textContent='';t.className='tick';
+      tr.querySelectorAll('.decide button').forEach(b=>b.setAttribute('aria-pressed','false'));});
+    verdict.textContent='5 lines, not yet checked against source.'; run.textContent='Run the check'; payout.textContent='$1,302.00'; done=false;
+  }
+  document.querySelectorAll('.decide').forEach(g=>{
+    g.addEventListener('click',e=>{
+      const b=e.target.closest('button'); if(!b) return;
+      g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+      const approved=[...document.querySelectorAll('#stmt tr.flagged')].reduce((s,tr)=>{
+        const pressed=tr.querySelector('.decide button[aria-pressed="true"]');
+        return s+(pressed&&pressed.textContent==='Approve fix'?Number(tr.dataset.v):0);},0);
+      // fee fix adds $20 to owner; duplicate expense removal adds $240 back
+      payout.textContent='$'+(1302+approved).toLocaleString('en-US',{minimumFractionDigits:2});
+    });
+  });
+})();
+</script>
+</body>
+</html>
